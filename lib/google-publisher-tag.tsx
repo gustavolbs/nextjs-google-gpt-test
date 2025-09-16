@@ -1,4 +1,5 @@
 "use client";
+import { usePathname } from "next/navigation";
 /**
  * @license
  * Copyright 2023 Google LLC
@@ -43,6 +44,7 @@ export function InitializeGPT({ limitedAds }) {
 
 export function DefineAdSlot({ adUnit, size, targeting = [], id }) {
   const slotId = id ?? `slot-${adSlotCount++}`;
+  const pathname = usePathname();
 
   useEffect(() => {
     // Register the slot with GPT when the component is loaded.
@@ -71,6 +73,17 @@ export function DefineAdSlot({ adUnit, size, targeting = [], id }) {
       });
     };
   }, []);
+
+  useEffect(() => {
+    return () => {
+      googletag.cmd.push(() => {
+        if (adSlots[slotId]) {
+          googletag.destroySlots([adSlots[slotId]]);
+          delete adSlots[slotId];
+        }
+      });
+    };
+  }, [pathname]);
 
   // Create the ad slot container.
   return <div style={getMinimumSlotSize(size)} id={slotId}></div>;
@@ -138,6 +151,8 @@ export function RequestAds() {
       googletag.pubads().refresh(slots);
     });
   }, []);
+
+  return null;
 }
 
 function addOutOfPageAdEvents(slot, format, id) {

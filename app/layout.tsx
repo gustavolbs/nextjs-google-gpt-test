@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Script from "next/script";
 import { AdProvider } from "@/components/ads/AdProvider";
+import { RequestAds } from "@/lib/google-publisher-tag";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -41,6 +42,7 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
+        <RequestAds />
         <AdProvider>{children}</AdProvider>
       </body>
     </html>
